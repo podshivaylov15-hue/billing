@@ -541,7 +541,7 @@ def service_billing_cycles(service_id:int,db:Session=Depends(get_db),
 @app.get("/api/system")
 def system_info(user: AdminUser = Depends(require_admin)):
     return {"app": APP_NAME, "version": "0.11.2", "environment": os.getenv("APP_ENV", "production"),
-            "public_url": "http://146.158.15.254:8080", "database": "PostgreSQL (separate ispbilling database)"}
+            "public_url": os.getenv("PUBLIC_URL") or "http://{}:{}".format(os.getenv("PUBLIC_IP", "127.0.0.1"), os.getenv("APP_PORT", "8080")), "database": "PostgreSQL (separate ispbilling database)"}
 
 @app.get("/api/docs-note")
 def docs_note(user: AdminUser = Depends(current_user)):

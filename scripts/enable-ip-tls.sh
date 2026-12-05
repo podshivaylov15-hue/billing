@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-IP_ADDR="146.158.15.254"
+set -a; . /opt/isp-billing/.env; set +a
+IP_ADDR="${PUBLIC_IP:?PUBLIC_IP missing in /opt/isp-billing/.env}"
+PORT="${APP_PORT:-8080}"; HOST="${APP_HOST:-0.0.0.0}"
 EMAIL="${1:-}"
 if [ "$(id -u)" -ne 0 ]; then echo "Run as root" >&2; exit 1; fi
 if [ -z "$EMAIL" ]; then echo "Usage: $0 admin@example.com" >&2; exit 1; fi
@@ -22,7 +24,7 @@ mkdir -p /etc/systemd/system/ispbilling.service.d
 cat > /etc/systemd/system/ispbilling.service.d/tls.conf <<UNIT
 [Service]
 ExecStart=
-ExecStart=/opt/isp-billing/venv/bin/uvicorn app.main:app --host $IP_ADDR --port 8080 --workers 2 --ssl-certfile=$CERT --ssl-keyfile=$KEY
+ExecStart=/opt/isp-billing/venv/bin/uvicorn app.main:app --host $HOST --port $PORT --workers 2 --ssl-certfile=$CERT --ssl-keyfile=$KEY
 UNIT
 mkdir -p /etc/letsencrypt/renewal-hooks/deploy
 cat > /etc/letsencrypt/renewal-hooks/deploy/ispbilling-reload.sh <<'HOOK'
@@ -36,4 +38,4 @@ systemctl daemon-reload
 systemctl restart ispbilling
 systemctl enable --now snap.certbot.renew.timer >/dev/null 2>&1 || true
 systemctl enable --now certbot.timer >/dev/null 2>&1 || true
-printf '\nTLS enabled. Open https://%s:8080\nCertificate lifetime is about 160 hours; automatic renewal must remain enabled.\n' "$IP_ADDR"
+printf '\nTLS enabled. Open https://%s:%s\nCertificate lifetime is about 160 hours; automatic renewal must remain enabled.\n' "$IP_ADDR" "$PORT"

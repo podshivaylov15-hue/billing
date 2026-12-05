@@ -10,7 +10,7 @@ import psycopg2
 
 DSN = os.environ["DATABASE_URL"].replace("postgresql+psycopg2://", "postgresql://")
 DEFAULT = ("Доступ в интернет временно ограничен", "На вашем лицевом счёте недостаточно средств. Пополните счёт.")
-LISTEN = os.getenv("NOTICE_LISTEN", "146.158.15.254")
+LISTEN = os.getenv("NOTICE_LISTEN", "0.0.0.0")
 PORT = int(os.getenv("NOTICE_PORT", "8081"))
 _cache = {"at": 0.0, "page": b""}
 

@@ -41,6 +41,15 @@ chown -R root:ispbilling "$APP_DIR"
 find "$APP_DIR" -path "$APP_DIR/venv" -prune -o -type d -exec chmod 750 {} \;
 find "$APP_DIR" -path "$APP_DIR/venv" -prune -o -type f -exec chmod 640 {} \;
 chmod 640 "$APP_DIR/.env"
+# Older installs had the server address hard-coded; store it in .env (only adds missing keys).
+OLD_HOST="$(grep -oP -- '--host \K[0-9.]+' /etc/systemd/system/ispbilling.service 2>/dev/null | head -1 || true)"
+case "$OLD_HOST" in ''|0.0.0.0|127.*) OLD_HOST="$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<NF;i++) if($i=="src"){print $(i+1); exit}}' || true)";; esac
+OLD_HOST="${OLD_HOST:-127.0.0.1}"
+OLD_PORT="$(grep -oP -- '--port \K[0-9]+' /etc/systemd/system/ispbilling.service 2>/dev/null | head -1 || true)"; OLD_PORT="${OLD_PORT:-8080}"
+add_env(){ grep -q "^$1=" "$APP_DIR/.env" || echo "$1=$2" >> "$APP_DIR/.env"; }
+add_env PUBLIC_IP "$OLD_HOST"; add_env APP_PORT "$OLD_PORT"; add_env PUBLIC_URL "http://$OLD_HOST:$OLD_PORT"
+add_env BILLING_HOST "$OLD_HOST"; add_env NOTICE_LISTEN "$OLD_HOST"; add_env DNS_LISTEN "$OLD_HOST"; add_env STUB_IP "$OLD_HOST"
+set -a; . "$APP_DIR/.env"; set +a
 "$APP_DIR/venv/bin/python" -m py_compile "$APP_DIR"/app/*.py || { restore_app; fail "Python syntax check failed"; }
 
 # --- FreeRADIUS site: (1) MS-CHAPv2 Auth-Type mschap, (2) 0.11.2 silent mode for unknown logins (parallel work with Carbon).
@@ -83,10 +92,10 @@ install -o root -g root -m 644 "$APP_DIR/systemd/ispbilling-dns.service" /etc/sy
 systemctl daemon-reload
 systemctl enable ispbilling-dns >/dev/null 2>&1 || true
 systemctl restart ispbilling-dns ispbilling-notice || echo "WARNING: debtor DNS/notice service did not start (journalctl -u ispbilling-dns)" >&2
-HOST="$(grep -oP -- '--host \K\S+' /etc/systemd/system/ispbilling.service 2>/dev/null || true)"; HOST="${HOST:-127.0.0.1}"
+HOST="$(grep -oP -- '--host \K\S+' /etc/systemd/system/ispbilling.service 2>/dev/null || true)"; case "$HOST" in ''|0.0.0.0|*'$'*) HOST=127.0.0.1;; esac
 mkdir -p /var/lib/ispbilling/backups; chown -R ispbilling:ispbilling /var/lib/ispbilling; chmod 700 /var/lib/ispbilling/backups
 sleep 3
-if ! curl -fsS "http://${HOST}:8080/health" | grep -q '"0.11.2"'; then
+if ! curl -fsS "http://${HOST}:${APP_PORT:-8080}/health" | grep -q '"0.11.2"'; then
   journalctl -u ispbilling -n 40 --no-pager >&2 || true; restore_app; fail "Health check failed, files restored"
 fi
 echo "UPGRADE TO 0.11.2 COMPLETED. Panel: Ctrl+F5, «Миграция / Carbon» → передача на MikroTik и заглушка; карточка → «Оплата и калькулятор»; «Начисления» → режим «предоплата». Rollback: tar -xzf $APPBK -C /opt && systemctl restart ispbilling"

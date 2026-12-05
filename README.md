@@ -6,7 +6,20 @@
 curl -fsSL https://raw.githubusercontent.com/podshivaylov15-hue/billing/main/get.sh | sudo bash
 ```
 
-На чистом сервере запускается `install.sh`, при уже установленном биллинге — `upgrade-0.11.2.sh` (с резервной копией БД).
+Подходит для любого сервера Ubuntu / Debian — привязки к конкретному IP нет:
+
+- IP-адрес сервера определяется автоматически, установщик показывает его и даёт исправить; порт панели по умолчанию 8080;
+- если PostgreSQL нет — он будет установлен; существующие базы данных не изменяются (создаётся отдельная база `ispbilling`);
+- сразу устанавливается полная версия 0.11.2: схема БД, FreeRADIUS, службы worker / заглушка / DNS, ежедневный бэкап;
+- если биллинг уже установлен (`/opt/isp-billing`), вместо установки запускается `upgrade-0.11.2.sh` с резервной копией БД.
+
+Без вопросов (кроме пароля администратора):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/podshivaylov15-hue/billing/main/get.sh | sudo ISP_YES=1 ISP_PUBLIC_IP=1.2.3.4 ISP_PORT=8080 bash
+```
+
+Все адреса хранятся в `/opt/isp-billing/.env` (`PUBLIC_IP`, `APP_PORT`, `BILLING_HOST`, `NOTICE_LISTEN`, `DNS_LISTEN`, `STUB_IP`); после изменения: `systemctl restart ispbilling ispbilling-worker ispbilling-notice ispbilling-dns`.
 
 Архив релиза: https://github.com/podshivaylov15-hue/billing/releases/latest
 

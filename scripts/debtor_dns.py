@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """DNS для должников. MikroTik (dst-nat udp/tcp 53 из списка debtors) присылает сюда запросы абонентов без оплаты:
 домены из белого списка резолвятся по-настоящему, остальные -> адрес страницы-заглушки (captive portal / http-сайты).
-Env: DATABASE_URL, DNS_LISTEN (по умолчанию 146.158.15.254), DNS_PORT (5353), DNS_UPSTREAM (8.8.8.8,1.1.1.1), STUB_IP."""
+Env: DATABASE_URL, DNS_LISTEN (по умолчанию 0.0.0.0), DNS_PORT (5353), DNS_UPSTREAM (8.8.8.8,1.1.1.1), STUB_IP."""
 import ipaddress
 import os
 import socket
@@ -16,9 +16,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from app import dnsstub  # noqa: E402
 
 DSN = os.environ["DATABASE_URL"].replace("postgresql+psycopg2://", "postgresql://")
-LISTEN = os.getenv("DNS_LISTEN", "146.158.15.254")
+LISTEN = os.getenv("DNS_LISTEN", "0.0.0.0")
 PORT = int(os.getenv("DNS_PORT", "5353"))
-STUB_IP = os.getenv("STUB_IP", LISTEN)
+STUB_IP = os.getenv("STUB_IP") or os.getenv("PUBLIC_IP") or LISTEN
 UPSTREAM = [u.strip() for u in os.getenv("DNS_UPSTREAM", "8.8.8.8,1.1.1.1").split(",") if u.strip()]
 _cfg = {"at": 0.0, "white": [], "nets": []}
 _lock = threading.Lock()

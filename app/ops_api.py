@@ -971,7 +971,7 @@ def push_status(db: Session = Depends(get_db), user=Depends(current_user)):
     allr = db.execute(text("SELECT id, name, host FROM routers WHERE enabled ORDER BY id")).mappings().all()
     errs = db.execute(text("SELECT count(*) FROM router_push_state WHERE last_error IS NOT NULL")).scalar() or 0
     last = db.execute(text("SELECT max(pushed_at) FROM router_push_state")).scalar()
-    srv = os.getenv("BILLING_HOST", "146.158.15.254")
+    srv = os.getenv("BILLING_HOST") or os.getenv("PUBLIC_IP", "127.0.0.1")
     return {"push_enabled": bool(cfg["push_enabled"]), "push_kick": bool(cfg["push_kick"]), "allow_list": cfg["allow_address_list"] or "",
             "block_list": cfg["block_address_list"] or "", "block_mode": cfg["block_mode"], "radius_enabled": bool(cfg["radius_enabled"]),
             "disconnect_enabled": bool(cfg["disconnect_enabled"]),
@@ -1000,7 +1000,9 @@ def push_run(request: Request, db: Session = Depends(get_db), user=Depends(requi
 
 
 def _notice_target():
-    host = os.getenv("NOTICE_LISTEN", "146.158.15.254")
+    # адрес, который видят абоненты и MikroTik (dst-nat); 0.0.0.0 — только адрес прослушивания
+    listen = os.getenv("NOTICE_LISTEN", "")
+    host = os.getenv("NOTICE_HOST") or os.getenv("PUBLIC_IP") or (listen if listen not in ("", "0.0.0.0") else "127.0.0.1")
     return host, int(os.getenv("NOTICE_PORT", "8081"))
 
 

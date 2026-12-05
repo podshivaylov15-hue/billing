@@ -210,7 +210,7 @@ systemctl restart ispbilling
 systemctl enable --now ispbilling-worker ispbilling-notice ispbilling-radius-reload.path
 
 sleep 3
-URL="http://146.158.15.254:8080/health"
+URL="http://127.0.0.1:${APP_PORT:-8080}/health"
 if ! curl -fsS "$URL" | grep -q '"0.3.0"'; then
   journalctl -u ispbilling -n 40 --no-pager >&2 || true
   restore_app; fail "Health check failed, application files restored"
@@ -218,7 +218,7 @@ fi
 echo
 echo "============================================================"
 echo " UPGRADE TO 0.3.0 COMPLETED"
-echo " Panel: http://146.158.15.254:8080  ->  RADIUS / Автоматика"
+echo " Panel: http://${PUBLIC_IP:-<server-ip>}:${APP_PORT:-8080}  ->  RADIUS / Автоматика"
 echo " Everything else (MikroTik setup, import, switches) is in the web UI."
 echo " Backups: $BK  |  Rollback: scripts/rollback-0.3.0.sh $APPBK"
 echo "============================================================"

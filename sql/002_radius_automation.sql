@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS radius_settings (
     max_disconnects_per_run INTEGER NOT NULL DEFAULT 50 CHECK (max_disconnects_per_run >= 0),
     max_new_blocks_per_run INTEGER NOT NULL DEFAULT 50 CHECK (max_new_blocks_per_run >= 0),
     worker_heartbeat TIMESTAMPTZ,
-    radius_server_ip VARCHAR(45) NOT NULL DEFAULT '146.158.15.254',
+    radius_server_ip VARCHAR(45) NOT NULL DEFAULT '127.0.0.1',
     notice_title VARCHAR(120) NOT NULL DEFAULT 'Доступ в интернет временно ограничен',
     notice_text VARCHAR(1000) NOT NULL DEFAULT 'На вашем лицевом счёте недостаточно средств. Пополните счёт — доступ восстановится автоматически в течение нескольких минут.',
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()

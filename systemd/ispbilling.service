@@ -8,9 +8,10 @@ Type=simple
 User=ispbilling
 Group=ispbilling
 WorkingDirectory=/opt/isp-billing
+Environment=APP_HOST=0.0.0.0 APP_PORT=8080
 EnvironmentFile=/opt/isp-billing/.env
 Environment=PYTHONDONTWRITEBYTECODE=1
-ExecStart=/opt/isp-billing/venv/bin/uvicorn app.main:app --host 146.158.15.254 --port 8080 --workers 2
+ExecStart=/opt/isp-billing/venv/bin/uvicorn app.main:app --host ${APP_HOST} --port ${APP_PORT} --workers 2
 Restart=on-failure
 RestartSec=5
 TimeoutStopSec=30

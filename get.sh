@@ -19,11 +19,12 @@ chmod +x "$WORK"/*.sh "$WORK"/scripts/*.sh 2>/dev/null || true
 cd "$WORK"
 
 # Interactive prompts must read from the terminal, not from the curl pipe.
+TTY=/dev/null; if ( : </dev/tty ) 2>/dev/null; then TTY=/dev/tty; fi
 if [ -f /opt/isp-billing/.env ]; then
   echo "Existing installation found: running upgrade-0.11.2.sh"
-  bash ./upgrade-0.11.2.sh </dev/tty
+  bash ./upgrade-0.11.2.sh <"$TTY"
 else
   echo "Fresh installation: running install.sh"
-  bash ./install.sh </dev/tty
+  bash ./install.sh <"$TTY"
 fi
 echo "Sources kept in $WORK"
