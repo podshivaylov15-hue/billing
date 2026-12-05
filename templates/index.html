@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ app_name }}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/theme.css">
+</head>
+<body>
+  <div id="login-screen" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-mark">ISP</div>
+      <div class="eyebrow">INTERNET SERVICE PROVIDER</div>
+      <h1>ISP Billing</h1>
+      <p class="muted">Управление абонентами, тарифами и платежами</p>
+      <form id="login-form">
+        <label>Логин<input id="login-user" autocomplete="username" required value="admin"></label>
+        <label>Пароль<input id="login-pass" type="password" autocomplete="current-password" required></label>
+        <button class="btn primary full" type="submit">Войти в систему</button>
+        <div id="login-error" class="form-error"></div>
+      </form>
+      <div class="login-foot">Защищённый доступ для сотрудников провайдера</div>
+    </div>
+  </div>
+
+  <div id="app-shell" class="shell hidden">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark small">ISP</div><div><b>ISP Billing</b><small>CONTROL CENTER</small></div></div>
+      <div class="nav-caption">РАБОЧЕЕ МЕСТО</div>
+      <button class="nav-item active" data-view="dashboard"><span>◫</span> Обзор</button>
+      <button class="nav-item" data-view="subscribers"><span>♙</span> Абоненты</button>
+      <button class="nav-item" data-view="tariffs"><span>◈</span> Тарифы</button>
+      <button class="nav-item" data-view="payments"><span>₽</span> Платежи и операции</button>
+      <button class="nav-item" data-view="billing"><span>▣</span> Начисления</button>
+      <div class="nav-caption">СЕТЬ</div>
+      <button class="nav-item" data-view="routers"><span>⌘</span> Оборудование / NAS</button>
+      <button class="nav-item" data-view="pools"><span>▦</span> Пулы IP</button>
+      <button class="nav-item admin-only" data-view="migration"><span>⇄</span> Миграция / Carbon</button>
+      <button class="nav-item admin-only" data-view="paygw"><span>₽</span> Платёжные системы</button>
+      <button class="nav-item" data-view="radius"><span>⚙</span> RADIUS / Автоматика</button>
+      <div class="nav-caption">УПРАВЛЕНИЕ</div>
+      <button class="nav-item" data-view="reports"><span>▤</span> Отчёты</button>
+      <button class="nav-item admin-only" data-view="staff"><span>♧</span> Сотрудники</button>
+      <button class="nav-item admin-only" data-view="settings"><span>⚒</span> Настройки</button>
+      <button class="nav-item admin-only" data-view="audit"><span>◷</span> Аудит</button>
+      <div class="sidebar-bottom"><div class="online-dot"></div><span>Сервер биллинга</span><b>ONLINE</b></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">ISP MANAGEMENT PLATFORM</div><h2 id="view-title">Обзор</h2></div>
+        <div class="top-actions"><div class="server-pill"><i></i> Система работает</div><div class="user-chip"><div class="avatar" id="user-avatar">A</div><div><b id="user-name">Администратор</b><small id="user-role">Администратор</small></div></div><button id="logout-btn" class="btn ghost">Выйти</button></div>
+      </header>
+      <div id="notice" class="notice hidden"></div>
+
+      <section class="view" id="view-dashboard">
+        <div class="welcome-row"><div><h3>Панель управления</h3><p class="muted">Ключевые показатели интернет-провайдера</p></div><div class="date-chip" id="today-date"></div></div>
+        <div class="panel" id="setup-check"></div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">Всего абонентов</div><div class="kpi-number" id="kpi-total">—</div><div class="kpi-note">Все лицевые счета</div></div>
+          <div class="kpi"><div class="kpi-label">Активные</div><div class="kpi-number green" id="kpi-active">—</div><div class="kpi-note">Статус подключения активен</div></div>
+          <div class="kpi"><div class="kpi-label">Должники</div><div class="kpi-number orange" id="kpi-debtors">—</div><div class="kpi-note">Отрицательный баланс</div></div>
+          <div class="kpi"><div class="kpi-label">Поступления за месяц</div><div class="kpi-number" id="kpi-income">—</div><div class="kpi-note">UZS · подтверждённые платежи</div></div>
+        </div>
+        <div class="content-grid">
+          <div class="panel"><div class="panel-head"><div><h3>Быстрые действия</h3><p class="muted">Операции сотрудников</p></div></div><div class="quick-actions">
+            <button class="quick-card" data-go="subscribers"><span class="quick-icon">♙</span><b>Новый абонент</b><small>Договор и учётная запись</small></button>
+            <button class="quick-card" data-go="payments"><span class="quick-icon">＋</span><b>Принять оплату</b><small>Наличные или перевод</small></button>
+            <button class="quick-card" data-go="tariffs"><span class="quick-icon">◈</span><b>Добавить тариф</b><small>Цена и скорость</small></button>
+            <button class="quick-card" data-go="billing"><span class="quick-icon">▣</span><b>Начисления</b><small>Расчёт абонплаты</small></button>
+          </div></div>
+          <div class="panel status-panel"><div class="panel-head"><div><h3>Состояние компонентов</h3><p class="muted">Интеграции и инфраструктура</p></div></div><div id="integrations-list" class="status-list"></div></div>
+        </div>
+        <div class="panel"><div class="panel-head"><div><h3>Последние платежи</h3><p class="muted">Недавние поступления</p></div><button class="btn small" data-go="payments">Все платежи</button></div><div id="recent-payments"></div></div>
+      </section>
+
+      <section class="view hidden" id="view-subscribers">
+        <div class="toolbar"><div><h3>Абоненты</h3><p class="muted">Лицевые счета, договоры и услуги связи</p></div><div class="toolbar-actions"><input id="subscriber-search" class="search" placeholder="Поиск: ФИО, договор, телефон"><button class="btn primary" id="add-subscriber" class="operator-admin-only">＋ Новый абонент</button></div></div>
+        <div class="panel table-panel"><div id="subscribers-table"></div></div>
+      </section>
+
+      <section class="view hidden" id="view-tariffs">
+        <div class="toolbar"><div><h3>Тарифные планы</h3><p class="muted">Стоимость и параметры доступа</p></div><button class="btn primary" id="add-tariff" class="admin-only">＋ Добавить тариф</button></div>
+        <div class="panel table-panel"><div id="tariffs-table"></div></div>
+      </section>
+
+      <section class="view hidden" id="view-payments">
+        <div class="toolbar"><div><h3>Платежи и операции</h3><p class="muted">Приход денежных средств и история транзакций</p></div><button class="btn primary" id="add-payment">＋ Принять оплату</button></div>
+        <div class="panel"><div class="payment-note"><b>Важно:</b> ручные кассовые платежи зачисляются сразу. Payme и Paynet зачисляют деньги автоматически только после проверки ключа и IP; настройка — в «Платёжные системы».</div><div id="payments-table"></div></div>
+      </section>
+
+      <section class="view hidden" id="view-billing">
+        <div class="toolbar"><div><h3>Начисление абонентской платы</h3><p class="muted">Помесячные списания по активным услугам</p></div><div class="toolbar-actions"><button class="btn" id="billing-preview">Предварительный расчёт</button><button class="btn primary" id="billing-run">Выполнить начисление</button></div></div>
+        <div class="panel"><div class="payment-note warning"><b>Контроль:</b> начисление создаёт дебетовые записи в лицевых счетах. Перед выполнением обязательно проверьте предварительный расчёт. Повторные начисления за тот же месяц защищены уникальным ключом.</div><div id="billing-result" class="empty-state">Нажмите «Предварительный расчёт», чтобы увидеть услуги с наступившей датой списания.</div></div>
+      </section>
+
+      <section class="view hidden" id="view-routers">
+        <div class="toolbar"><div><h3>Оборудование / NAS</h3><p class="muted">Реестр маршрутизаторов и сетевых устройств</p></div><button class="btn primary admin-only" id="add-router">＋ Добавить NAS</button></div>
+        <div class="panel"><div class="payment-note warning">Подключение выполняется отдельным API-пользователем. Доступны проверка, чтение PPPoE-сессий и Simple Queue, а также сверка IP. Запись/изменение очередей отключена до проверки сопоставления абонентов.</div><div id="routers-table"></div></div>
+      </section>
+
+      <section class="view hidden" id="view-pools">
+        <div class="toolbar"><div><h3>Пулы IP-адресов</h3><p class="muted">Диапазоны IPv4, шлюзы и DNS</p></div><button class="btn primary admin-only" id="add-pool">＋ Добавить пул</button></div>
+        <div class="panel table-panel"><div id="pools-table"></div></div>
+      </section>
+
+      <section class="view hidden" id="view-migration">
+        <div class="toolbar"><div><h3>Миграция и параллельная работа</h3><p class="muted">Два биллинга одновременно: перенос абонентов пачками из Carbon</p></div></div>
+        <div id="push-body"></div>
+        <div id="migration-body"></div>
+      </section>
+
+      <section class="view hidden" id="view-paygw">
+        <div class="toolbar"><div><h3>Платёжные системы</h3><p class="muted">Payme, Paynet и способы ручной оплаты</p></div><button class="btn" id="paygw-refresh">Обновить</button></div>
+        <div class="panel" id="paygw-gateways"></div>
+        <div class="panel"><h4>Способы ручной оплаты</h4><div id="paygw-methods"></div></div>
+        <div class="panel table-panel"><h4>Транзакции платёжных систем</h4><div id="paygw-tx"></div></div>
+      </section>
+
+      <section class="view hidden" id="view-radius">
+        <div class="toolbar"><div><h3>RADIUS / Автоматика</h3><p class="muted">PPPoE через FreeRADIUS, блокировка должников, автоначисление, настройка MikroTik</p></div>
+          <div class="toolbar-actions"><button class="btn" id="radius-refresh">Обновить</button><button class="btn" id="radius-dry">Проверка (без записи)</button><button class="btn primary admin-only" id="radius-apply">Применить синхронизацию</button><button class="btn admin-only" id="radius-settings">Настройки</button></div></div>
+        <div class="panel" id="radius-status"></div>
+        <div class="panel admin-only"><h4>MikroTik</h4><div class="form-actions" id="radius-routers"></div></div>
+        <div class="panel" id="radius-result"></div>
+        <div class="panel table-panel"><h4>Журнал автоматики</h4><div id="radius-log"></div></div>
+        <div class="panel table-panel"><h4>Онлайн-сессии (RADIUS accounting)</h4><div id="radius-sessions"></div></div>
+      </section>
+
+      <section class="view hidden" id="view-reports">
+        <div class="toolbar"><div><h3>Отчёты</h3><p class="muted">Финансовая дисциплина и задолженность</p></div><button class="btn" id="export-debtors">Экспорт CSV</button></div>
+        <div class="panel"><h3>Должники</h3><div id="debtors-table"></div></div>
+      </section>
+
+      <section class="view hidden" id="view-staff">
+        <div class="toolbar"><div><h3>Сотрудники и роли</h3><p class="muted">Администратор, оператор и кассир</p></div><button class="btn primary" id="add-user">＋ Добавить сотрудника</button></div>
+        <div class="panel table-panel"><div id="users-table"></div></div>
+      </section>
+
+      <section class="view hidden" id="view-settings">
+        <div class="toolbar"><div><h3>Настройки системы</h3><p class="muted">Реквизиты компании, договор, группы абонентов, резервные копии</p></div></div>
+        <div class="panel"><h4>Реквизиты компании и договор</h4><div id="settings-company"></div></div>
+        <div class="panel"><h4>Группы абонентов</h4><div id="settings-groups"></div></div>
+        <div class="panel"><h4>Резервные копии базы данных</h4><div id="settings-backups"></div></div>
+      </section>
+
+      <section class="view hidden" id="view-audit">
+        <div class="toolbar"><div><h3>Журнал аудита</h3><p class="muted">Кто, когда и какие действия выполнял</p></div><button class="btn" id="refresh-audit">Обновить</button></div>
+        <div class="panel table-panel"><div id="audit-table"></div></div>
+      </section>
+      <footer class="footer">ISP Billing · версия 0.8.0 · отдельная база PostgreSQL · <span>Разработка, не финальная production-сборка</span></footer>
+    </main>
+  </div>
+
+  <div id="modal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h3 id="modal-title">Форма</h3><button id="modal-close" class="icon-btn">×</button></div><div id="modal-body"></div></div></div>
+  <script src="/static/app.js"></script>
+  <script src="/static/radius.js"></script>
+  <script src="/static/payments.js"></script>
+  <script src="/static/ext.js"></script>
+  <script src="/static/ops.js"></script>
+</body>
+</html>

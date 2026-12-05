@@ -1,0 +1,30 @@
+[Unit]
+Description=ISP Billing Web Application
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ispbilling
+Group=ispbilling
+WorkingDirectory=/opt/isp-billing
+EnvironmentFile=/opt/isp-billing/.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/isp-billing/venv/bin/uvicorn app.main:app --host 146.158.15.254 --port 8080 --workers 2
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictSUIDSGID=true
+ReadWritePaths=/var/lib/ispbilling
+
+[Install]
+WantedBy=multi-user.target

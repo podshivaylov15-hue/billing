@@ -1,0 +1,11 @@
+fastapi==0.103.2
+uvicorn==0.23.2
+SQLAlchemy==1.4.54
+psycopg2-binary==2.9.9
+Jinja2==3.1.4
+itsdangerous==2.1.2
+python-multipart==0.0.9
+pydantic==1.10.15
+
+cryptography>=41,<45
+routeros-api==0.17.0

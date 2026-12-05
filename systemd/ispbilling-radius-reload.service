@@ -1,0 +1,6 @@
+[Unit]
+Description=Restart FreeRADIUS (requested from the billing web UI)
+
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl restart freeradius.service

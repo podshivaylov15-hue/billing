@@ -1,0 +1,8 @@
+[Unit]
+Description=Reload FreeRADIUS when the billing web UI requests it
+
+[Path]
+PathModified=/var/lib/ispbilling/reload-radius
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,29 @@
+[Unit]
+Description=ISP Billing worker (billing cycle + RADIUS sync)
+After=network-online.target postgresql.service ispbilling.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ispbilling
+Group=ispbilling
+WorkingDirectory=/opt/isp-billing
+EnvironmentFile=/opt/isp-billing/.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/isp-billing/venv/bin/python /opt/isp-billing/scripts/worker.py
+Restart=on-failure
+RestartSec=10
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

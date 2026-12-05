@@ -1,0 +1,27 @@
+[Unit]
+Description=ISP Billing debtor DNS (UDP 5353)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ispbilling
+Group=ispbilling
+WorkingDirectory=/opt/isp-billing
+EnvironmentFile=/opt/isp-billing/.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/isp-billing/venv/bin/python /opt/isp-billing/scripts/debtor_dns.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target
